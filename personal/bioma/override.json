@@ -374,7 +374,8 @@
   },
   "cell": {
     "blur": false,
-    "opacity": 0.88
+    "opacity": 0.88,
+    "blurStrength": 1
   },
   "tissue": {
     "opacity": 0.78

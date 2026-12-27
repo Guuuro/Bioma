@@ -198,3 +198,17 @@ require("bioma-cursor")
 
 -- For Bioma Color templates
 require("bioma").apply_theme()
+
+-- Lightweight iGPU override (applied after bioma.apply_theme so 180Hz stays snappy)
+hl.config({
+    decoration = {
+        blur = {
+            enabled = true,
+            passes = 1,
+            size = 3,
+        },
+        shadow = {
+            enabled = false,
+        },
+    },
+})
