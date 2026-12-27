@@ -94,7 +94,7 @@ function M.node(output: string, size: { width: number, height: number }): any
 
     -- Each selection starts from nothing, or from the last region drawn on
     -- this monitor when it still fits.
-    g.watch(capture.selecting, function(on: boolean)
+    local function sync_offer(on: boolean)
         drawing.value = false
         moving.value = false
         local l = last
@@ -109,7 +109,9 @@ function M.node(output: string, size: { width: number, height: number }): any
         else
             offered.value = false
         end
-    end)
+    end
+    g.watch(capture.selecting, sync_offer)
+    if g.untracked(capture.selecting) then sync_offer(true) end
     local function shown(): boolean return drawing.value or offered.value end
 
     local function sel(): (number, number, number, number)

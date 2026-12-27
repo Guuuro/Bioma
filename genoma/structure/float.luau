@@ -149,40 +149,51 @@ function M.new(block: () -> { [string]: any }, output: string, size: { width: nu
     return g.box { width = function() return size.width end, height = function() return size.height end, tree }
 end
 
--- The host on `output`: the middle of the screen, empty until something is
--- asked for.
-function M.host(output: string, size: { width: number, height: number }): any
-    local summoned = g.signal("")
-    local current: any = nil
-
+-- Per-output host state registered upfront so the host surface can sleep at
+-- 1x1 until a cell is actually summoned on that monitor.
+local hosts: { [string]: { summoned: any, current: any, point: { x: number, y: number }? } } = {}
+local function host_state(output: string)
+    local st = hosts[output]
+    if st then return st end
+    st = { summoned = g.signal(""), current = nil, point = nil }
+    hosts[output] = st
     local host = {}
-    function host.summoned(): string return g.untracked(function() return summoned.value end) end
-    -- Where the next summoned cell is centred: nil for the middle.
-    local point: { x: number, y: number }? = nil
+    function host.summoned(): string return g.untracked(function() return st.summoned.value end) end
     function host.summon(domain: string): boolean
         if not registry.type_of(domain) then return false end
-        point = nil
-        summoned.value = domain
+        st.point = nil
+        st.summoned.value = domain
         return true
     end
     -- Around the point the pointer was found at; the middle when it was not
     -- (no x, no y).
     function host.summon_at(domain: string, x: number?, y: number?): boolean
         if not registry.type_of(domain) then return false end
-        point = if x and y then { x = x, y = y } else nil
-        summoned.value = domain
+        st.point = if x and y then { x = x, y = y } else nil
+        st.summoned.value = domain
         return true
     end
     -- It leaves the way any invoked cell does, and is let go once it has.
     function host.retire()
-        if current then
-            current.open.value = false
-            current.visibility.set_invoked(false)
+        if st.current then
+            st.current.open.value = false
+            st.current.visibility.set_invoked(false)
         else
-            summoned.value = ""
+            st.summoned.value = ""
         end
     end
     focus.offer_host(output, host)
+    return st
+end
+
+function M.host_active(output: string): boolean
+    return host_state(output).summoned.value ~= ""
+end
+
+-- The host on `output`: the middle of the screen, empty until something is
+-- asked for.
+function M.host(output: string, size: { width: number, height: number }): any
+    local st = host_state(output)
 
     -- A row of a keyed list is handed its item as a getter.
     local function row(item: () -> string): any
@@ -192,12 +203,12 @@ function M.host(output: string, size: { width: number, height: number }): any
             orientation = "horizontal",
             cells = { { type = domain, enabled = true, visibility = { type = "invoked" } } },
         }
-        local tree, t = build(function() return block end, output, size, point)
+        local tree, t = build(function() return block end, output, size, st.point)
         local c = t.cells()[1]
-        current = c
+        st.current = c
         -- In the middle of the screen it grows into place; at the pointer
         -- the ring spreads out of its pill instead.
-        if c and not point and c.arrive then c.arrive() end
+        if c and not st.point and c.arrive then c.arrive() end
         if c then
             -- Arriving is opening, for a cell with a panel; one whose content
             -- is itself claims the attention, so a press outside still sends
@@ -211,8 +222,8 @@ function M.host(output: string, size: { width: number, height: number }): any
                 g.after(c.withdrawal() + math.max(timing.seconds.close, c.departure()), function()
                     if g.untracked(c.shown) then return end
                     focus.withdraw(c)
-                    if current == c then current = nil end
-                    summoned.value = ""
+                    if st.current == c then st.current = nil end
+                    st.summoned.value = ""
                 end)
             end)
         end
@@ -227,7 +238,7 @@ function M.host(output: string, size: { width: number, height: number }): any
             attach = "corner",
             width = function() return size.width end,
             height = function() return size.height end,
-            items = function() return if summoned.value ~= "" then { summoned.value } else {} end,
+            items = function() return if st.summoned.value ~= "" then { st.summoned.value } else {} end,
             key = function(domain: string) return domain end,
             row = row,
         },

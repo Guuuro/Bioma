@@ -213,9 +213,9 @@ function M.new(t: { [string]: any }): any
             level = level,
             -- Quadratic arcs with their control 6 above and below reach half
             -- of it: the crest stands 3 off the level.
-            wave = function() return 3 * unit() end,
+            wave = function() return if performance.still() then 0 else 3 * unit() end,
             wave_period = function() return 46 * unit() end,
-            wave_time = 2.4,
+            wave_time = function() return if performance.still() then 0 else 2.4 end,
             fps = timing.ambient_fps,
             transition = { level = "reflow", fill = "theme", fill_bottom = "theme" },
         })

@@ -197,15 +197,50 @@ for _, backdrop in backdrops do
         end,
     })
 end
+-- Keep a reactive surface awake while active and briefly afterward so closing
+-- transitions finish cleanly before the compositor surface sleeps to 1x1.
+local function linger_per_output(active_for: (string) -> boolean, seconds: number): (string) -> boolean
+    local states: { [string]: { alive: any, timer: any } } = {}
+    return function(output: string): boolean
+        local st = states[output]
+        if not st then
+            local alive = g.signal(false)
+            st = { alive = alive, timer = nil }
+            states[output] = st
+            g.effect(function()
+                local on = active_for(output)
+                if st.timer then st.timer:stop(); st.timer = nil end
+                if on then
+                    alive.value = true
+                elseif g.untracked(function() return alive.value end) then
+                    st.timer = g.after(seconds, function()
+                        st.timer = nil
+                        if not g.untracked(function() return active_for(output) end) then
+                            alive.value = false
+                        end
+                    end)
+                end
+            end)
+        end
+        return st.alive.value
+    end
+end
+
 -- The organisms, on the Bottom layer: above the wallpaper, under every
 -- window (structure/organisms.luau).
 local organisms = require("structure/organisms")
--- Always there, empty while there is no organism: the first one added
--- from the settings appears without a reload.
+local arranging_mod = require("structure/arranging")
+local depth_mod = require("structure/depth")
+local drawing_svc = require("services/drawing")
+local capture_svc = require("services/capture")
+local osd_svc = require("services/osd")
+-- Sleeps while no organism or desktop parallax is active; wakes reactively
+-- the moment the first one is added from settings.
 table.insert(surfaces, g.surface {
     full = true,
     anchor = { "top", "bottom", "left", "right" },
     outputs = "all",
+    present = function() return organisms.any() or depth_mod.on() end,
     reserve = false,
     above_zones = true,
     layer = "bottom",
@@ -219,6 +254,7 @@ table.insert(surfaces, g.surface {
     full = true,
     anchor = { "top", "bottom", "left", "right" },
     outputs = "all",
+    present = function() return arranging_mod.active() end,
     reserve = false,
     above_zones = true,
     layer = "top",
@@ -249,11 +285,12 @@ g.ipc("organisms", {
     end,
 })
 -- Where a cell with no place of its own appears when it is asked for:
--- the middle of each monitor, empty until then.
+-- the middle of each monitor, asleep until summoned.
 table.insert(surfaces, g.surface {
     full = true,
     anchor = { "top", "bottom", "left", "right" },
     outputs = "all",
+    present = function(output: string) return float.host_active(output) end,
     reserve = false,
     above_zones = true,
     namespace = "bioma-float",
@@ -283,6 +320,12 @@ table.insert(surfaces, g.surface {
     full = true,
     anchor = { "top", "bottom", "left", "right" },
     outputs = "all",
+    present = function(output: string)
+        if focus.seeking() then return true end
+        if not focus.any_open() or focus.output() == output then return false end
+        local open = focus.open_cell()
+        return not (open and open.spec and open.spec.passes_presses)
+    end,
     reserve = false,
     -- A press anywhere on the screen, a membrane's strip included.
     above_zones = true,
@@ -298,6 +341,7 @@ table.insert(surfaces, g.surface {
     full = true,
     anchor = { "top", "bottom", "left", "right" },
     outputs = "all",
+    present = linger_per_output(function(output: string) return drawing_svc.output() == output end, 0.5),
     reserve = false,
     above_zones = true,
     layer = "overlay",
@@ -313,6 +357,7 @@ table.insert(surfaces, g.surface {
     full = true,
     anchor = { "top", "bottom", "left", "right" },
     outputs = "all",
+    present = function() return capture_svc.selecting() end,
     reserve = false,
     above_zones = true,
     layer = "overlay",
@@ -391,6 +436,7 @@ table.insert(surfaces, g.surface {
     full = true,
     anchor = { "top", "bottom", "left", "right" },
     outputs = "all",
+    present = linger_per_output(function(output: string) return osd_svc.kind() ~= "" and osd_svc.output() == output end, 0.55),
     reserve = false,
     above_zones = true,
     layer = "overlay",

@@ -373,12 +373,12 @@
     "fps": 20
   },
   "cell": {
-    "blur": false,
-    "opacity": 0.88,
+    "blur": true,
+    "opacity": 0.78,
     "blurStrength": 1
   },
   "tissue": {
-    "opacity": 0.78
+    "opacity": 0.58
   },
   "vitals": {
     "interval": 4000,
@@ -389,5 +389,24 @@
     "pointer_light": false,
     "mycelium": false,
     "leaves": false
+  },
+  "launcher": {
+    "uses": {
+      "antigravity": 1
+    }
+  },
+  "performance": {
+    "manual": true,
+    "gamemode": true,
+    "apps": [],
+    "suspend": {
+      "motion": true,
+      "organisms": false,
+      "wallpaper": false,
+      "blur": false,
+      "transitions": false,
+      "polling": false
+    },
+    "vitals_interval": 4000
   }
 }
