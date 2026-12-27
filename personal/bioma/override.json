@@ -1,0 +1,18 @@
+{
+  "audio": {
+    "step": 0.02
+  },
+  "news": {
+    "seen": "1.0.0-beta.115"
+  },
+  "theme": {
+    "pairs": {
+      "/home/ryperil/.local/share/bioma/assets/wallpapers/bioma-forest.jpg": {
+        "source": "manual",
+        "palette": "default"
+      }
+    },
+    "icon_base": "Rice",
+    "looks_adopted": true
+  }
+}
