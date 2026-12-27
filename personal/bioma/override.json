@@ -1,6 +1,7 @@
 {
   "audio": {
-    "step": 0.02
+    "step": 0.02,
+    "monitor_signal": false
   },
   "news": {
     "seen": "1.0.0-beta.115"
@@ -10,9 +11,382 @@
       "/home/ryperil/.local/share/bioma/assets/wallpapers/bioma-forest.jpg": {
         "source": "manual",
         "palette": "default"
+      },
+      "/home/ryperil/Pictures/Wallpapers/1377819.png": {
+        "source": "matugen",
+        "scheme": "scheme-expressive"
       }
     },
     "icon_base": "Rice",
-    "looks_adopted": true
+    "looks_adopted": true,
+    "palette": "default",
+    "source": "matugen",
+    "matugen": {
+      "scheme": "scheme-expressive"
+    }
+  },
+  "membranes": [
+    {
+      "monitor": "primary",
+      "reserve_space": true,
+      "auto_hide": false,
+      "scale": "normal",
+      "edge": "top",
+      "tissues": [
+        {
+          "orientation": "horizontal",
+          "cells": [
+            {
+              "enabled": true,
+              "type": "workspaces",
+              "min_width": {
+                "value": 96
+              },
+              "visibility": {
+                "type": "always"
+              },
+              "width": {
+                "max": 220
+              }
+            },
+            {
+              "enabled": true,
+              "type": "window_title",
+              "min_width": {
+                "value": 0
+              },
+              "visibility": {
+                "enter": 1,
+                "type": "conditional",
+                "dwell": 200,
+                "exit": 1,
+                "confirm": 0
+              },
+              "width": {
+                "elastic": true,
+                "max_percent": 28
+              }
+            }
+          ],
+          "growth": "inward",
+          "percentage": 31
+        },
+        {
+          "orientation": "horizontal",
+          "cells": [
+            {
+              "enabled": true,
+              "type": "media",
+              "min_width": {
+                "value": 81
+              },
+              "visibility": {
+                "enter": 0.02,
+                "type": "conditional",
+                "dwell": 4000,
+                "exit": 0.005,
+                "confirm": 200
+              },
+              "width": {
+                "elastic": true,
+                "max_percent": 22
+              }
+            },
+            {
+              "enabled": true,
+              "type": "timer",
+              "visibility": {
+                "type": "conditional"
+              }
+            },
+            {
+              "enabled": true,
+              "type": "download",
+              "visibility": {
+                "type": "conditional"
+              }
+            },
+            {
+              "enabled": true,
+              "type": "drives",
+              "visibility": {
+                "type": "conditional"
+              }
+            },
+            {
+              "enabled": true,
+              "type": "performance",
+              "visibility": {
+                "type": "conditional"
+              }
+            },
+            {
+              "enabled": true,
+              "type": "game",
+              "visibility": {
+                "type": "conditional"
+              }
+            }
+          ],
+          "growth": "symmetric",
+          "percentage": 33
+        },
+        {
+          "orientation": "horizontal",
+          "cells": [
+            {
+              "enabled": true,
+              "type": "vitals",
+              "min_width": {
+                "value": 90
+              },
+              "visibility": {
+                "shortcut": "Mod+V",
+                "type": "always"
+              },
+              "options": {
+                "gpu": true,
+                "process_sort": "ram"
+              }
+            },
+            {
+              "enabled": true,
+              "type": "utility",
+              "visibility": {
+                "shortcut": "Mod+P",
+                "type": "always"
+              },
+              "min_width": {
+                "value": 40
+              }
+            },
+            {
+              "enabled": true,
+              "type": "theme",
+              "visibility": {
+                "shortcut": "Mod+T",
+                "type": "always"
+              },
+              "min_width": {
+                "value": 120
+              }
+            },
+            {
+              "enabled": true,
+              "type": "connectivity",
+              "visibility": {
+                "enter": 1,
+                "type": "conditional",
+                "dwell": 1000,
+                "exit": 1,
+                "confirm": 0
+              },
+              "min_width": {
+                "value": 64
+              }
+            },
+            {
+              "enabled": true,
+              "type": "tray",
+              "visibility": {
+                "enter": 1,
+                "type": "conditional",
+                "dwell": 1000,
+                "exit": 1,
+                "confirm": 0
+              },
+              "min_width": {
+                "value": 40
+              }
+            },
+            {
+              "enabled": true,
+              "type": "audio",
+              "visibility": {
+                "shortcut": "Mod+A",
+                "type": "always"
+              },
+              "min_width": {
+                "value": 40
+              }
+            },
+            {
+              "enabled": true,
+              "type": "settings",
+              "visibility": {
+                "shortcut": "Mod+Comma",
+                "type": "always"
+              },
+              "min_width": {
+                "value": 40
+              }
+            },
+            {
+              "enabled": true,
+              "type": "system",
+              "visibility": {
+                "shortcut": "Mod+Escape",
+                "type": "always"
+              },
+              "min_width": {
+                "value": 40
+              }
+            }
+          ],
+          "growth": "inward",
+          "percentage": 36
+        }
+      ]
+    },
+    {
+      "monitor": "primary",
+      "reserve_space": false,
+      "auto_hide": true,
+      "scale": "normal",
+      "edge": "bottom",
+      "tissues": [
+        {
+          "orientation": "horizontal",
+          "cells": [
+            {
+              "enabled": true,
+              "type": "dock",
+              "visibility": {
+                "enter": 1,
+                "type": "conditional",
+                "dwell": 400,
+                "exit": 1,
+                "confirm": 0
+              },
+              "min_width": {
+                "value": 52
+              }
+            }
+          ],
+          "growth": "symmetric",
+          "percentage": 40
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "macros": [
+      {
+        "steps": [],
+        "name": "Action",
+        "icon": "action-work"
+      }
+    ]
+  },
+  "wallpaper": {
+    "picker": "grid"
+  },
+  "floating": [
+    {
+      "$comment": "Two notification cells in a column: a critical one sits on top and does not leave by itself, and the ordinary ones keep going past it underneath. One block with no `options.show` shows everything, urgent first.",
+      "orientation": "vertical",
+      "margins": {
+        "top": 12,
+        "right": 12
+      },
+      "cells": [
+        {
+          "enabled": true,
+          "type": "notifications",
+          "options": {
+            "show": "urgent"
+          },
+          "min_width": {
+            "value": 220
+          },
+          "visibility": {
+            "enter": 1,
+            "type": "conditional",
+            "dwell": 400,
+            "exit": 1,
+            "confirm": 0
+          },
+          "width": {
+            "max": 300
+          }
+        },
+        {
+          "enabled": true,
+          "type": "notifications",
+          "options": {
+            "show": "ordinary"
+          },
+          "min_width": {
+            "value": 220
+          },
+          "visibility": {
+            "enter": 1,
+            "type": "conditional",
+            "dwell": 400,
+            "exit": 1,
+            "confirm": 0
+          },
+          "width": {
+            "max": 300
+          }
+        }
+      ],
+      "anchor": "top-right"
+    },
+    {
+      "anchor": "center",
+      "orientation": "vertical",
+      "cells": [
+        {
+          "enabled": true,
+          "type": "launcher",
+          "visibility": {
+            "shortcut": "Mod+Space",
+            "type": "invoked"
+          },
+          "min_width": {
+            "value": 480
+          }
+        }
+      ]
+    },
+    {
+      "anchor": "right",
+      "monitor": "eDP-1",
+      "cells": [
+        {
+          "enabled": true,
+          "type": "clipboard",
+          "visibility": {
+            "type": "always"
+          }
+        }
+      ],
+      "orientation": "vertical"
+    }
+  ],
+  "capture": {
+    "what": "image",
+    "from": "region"
+  },
+  "sinestesia": {
+    "fps": 20
+  },
+  "cell": {
+    "blur": false,
+    "opacity": 0.88
+  },
+  "tissue": {
+    "opacity": 0.78
+  },
+  "vitals": {
+    "interval": 4000,
+    "process_interval": 5000
+  },
+  "appearance": {
+    "shadows": false,
+    "pointer_light": false,
+    "mycelium": false,
+    "leaves": false
   }
 }
